@@ -1,21 +1,28 @@
-import { AUTO, Game, Scale, type Scene } from 'phaser';
+import { AUTO, Game, Input, type Scene } from 'phaser';
+import { Ball } from './components/ball/Ball';
+import { GameBoard } from './components/game-board/GameBoard';
+import { BOARD_SIZE } from './components/game-board/GameBoard.constants';
+
+function create(this: Scene) {
+    const board = this.add.existing(new GameBoard(this));
+    const ball = this.add.existing(new Ball(this, { column: 0, row: 0 }));
+
+    this.input.on('pointerdown', (pointer: Input.Pointer) => {
+        if (!pointer.primaryDown || ball.isMoving) {
+            return;
+        }
+
+        const cell = board.getCellAt(pointer.x, pointer.y);
+        if (cell) {
+            ball.moveTo(cell);
+        }
+    });
+}
 
 new Game({
     type: AUTO,
     parent: 'game',
-    width: 1024,
-    height: 768,
-    scale: {
-        mode: Scale.FIT,
-        autoCenter: Scale.CENTER_BOTH,
-    },
-    scene: {
-        create(this: Scene) {
-            this.add
-                .text(this.scale.width / 2, this.scale.height / 2, 'Kulki', {
-                    fontSize: '48px',
-                })
-                .setOrigin(0.5);
-        },
-    },
+    width: BOARD_SIZE,
+    height: BOARD_SIZE,
+    scene: { create },
 });

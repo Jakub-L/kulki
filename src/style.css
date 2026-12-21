@@ -1,9 +1,22 @@
 body {
+    box-sizing: border-box;
+    display: grid;
+    min-height: 100dvh;
     margin: 0;
+    padding: 12px;
+    place-items: center;
     background: #000;
 }
 
 #game {
-    height: 100dvh;
-    overflow: hidden;
+    width: fit-content;
+    max-width: min(100%, calc(100dvh - 24px));
+    cursor: pointer;
+    touch-action: none;
+}
+
+#game canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
 }

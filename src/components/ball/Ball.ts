@@ -61,4 +61,8 @@ export class Ball extends GameObjects.Arc {
             },
         });
     }
+
+    get isMoving() {
+        return this._moving;
+    }
 }
