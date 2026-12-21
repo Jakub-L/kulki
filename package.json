@@ -21,10 +21,10 @@
     "typescript"
   ],
   "scripts": {
-    "dev": "node log.js dev & vite --config vite/config.dev.mjs",
-    "build": "node log.js build & vite build --config vite/config.prod.mjs",
-    "dev-nolog": "vite --config vite/config.dev.mjs",
-    "build-nolog": "vite build --config vite/config.prod.mjs",
+    "dev": "vite --port 8080",
+    "build": "vite build",
+    "dev-nolog": "vite --port 8080",
+    "build-nolog": "vite build",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
