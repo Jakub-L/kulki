@@ -1,27 +1,20 @@
 import { GameObjects, type Scene } from 'phaser';
 import type { BoardCell } from '../game-board/GameBoard';
 import { CELL_SIZE } from '../game-board/GameBoard.constants';
-import {
-    BALL_FILL_COLOR,
-    BALL_RADIUS,
-    BALL_STROKE_COLOR,
-    BALL_STROKE_WIDTH,
-    MS_PER_CELL,
-} from './Ball.constants';
+import { MS_PER_CELL } from './Ball.constants';
+import { getBallTexture } from './Ball.utils';
 
 function cellCenter(index: number) {
     return (index + 0.5) * CELL_SIZE;
 }
 
-export class Ball extends GameObjects.Arc {
+export class Ball extends GameObjects.Image {
     private _current: BoardCell;
     private _destination: BoardCell;
     private _moving = false;
 
     constructor(scene: Scene, start: BoardCell) {
-        super(scene, cellCenter(start.column), cellCenter(start.row), BALL_RADIUS);
-        this.setFillStyle(BALL_FILL_COLOR.color);
-        this.setStrokeStyle(BALL_STROKE_WIDTH, BALL_STROKE_COLOR.color);
+        super(scene, cellCenter(start.column), cellCenter(start.row), getBallTexture(scene));
         this._current = start;
         this._destination = start;
     }
