@@ -5,7 +5,7 @@ import { BOARD_SIZE } from './components/game-board/GameBoard.constants';
 
 function create(this: Scene) {
     const board = this.add.existing(new GameBoard(this));
-    const ball = this.add.existing(new Ball(this, { column: 0, row: 0 }));
+    const ball = this.add.existing(new Ball(this, { column: 0, row: 0 }, 2));
 
     this.input.on('pointerdown', (pointer: Input.Pointer) => {
         if (!pointer.primaryDown || ball.isMoving) {

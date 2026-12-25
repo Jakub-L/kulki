@@ -13,8 +13,8 @@ export class Ball extends GameObjects.Image {
     private _destination: BoardCell;
     private _moving = false;
 
-    constructor(scene: Scene, start: BoardCell) {
-        super(scene, cellCenter(start.column), cellCenter(start.row), getBallTexture(scene));
+    constructor(scene: Scene, start: BoardCell, n: number) {
+        super(scene, cellCenter(start.column), cellCenter(start.row), getBallTexture(scene, n));
         this._current = start;
         this._destination = start;
     }

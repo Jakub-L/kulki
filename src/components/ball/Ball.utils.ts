@@ -1,18 +1,17 @@
 import type { Scene } from 'phaser';
 import { CELL_SIZE } from '../game-board/GameBoard.constants';
-import {
-    BALL_TEXTURE_KEY,
-    BALL_FILL_COLOR,
-    BALL_RADIUS,
-    BALL_STROKE_COLOR,
-    BALL_STROKE_WIDTH,
-    BALL_SHADOW_OFFSET,
-} from './Ball.constants';
+import { BALL_COLORS, BALL_RADIUS, BALL_SHADOW_OFFSET, BALL_TEXTURE_KEY } from './Ball.constants';
 
-export function getBallTexture(scene: Scene): Phaser.Textures.Texture {
+export function getBallTexture(scene: Scene, n: number): Phaser.Textures.Texture {
+    const color = BALL_COLORS[n];
+    if (!color) {
+        throw new RangeError('Ball number must be an integer from 1 to 9');
+    }
+
     const { textures } = scene;
-    if (textures.exists(BALL_TEXTURE_KEY)) return textures.get(BALL_TEXTURE_KEY);
-    const texture = textures.createCanvas(BALL_TEXTURE_KEY, CELL_SIZE, CELL_SIZE);
+    const key = `${BALL_TEXTURE_KEY}-${n}`;
+    if (textures.exists(key)) return textures.get(key);
+    const texture = textures.createCanvas(key, CELL_SIZE, CELL_SIZE);
     if (!texture) throw new Error('Could not create the ball texture');
 
     const context = texture.getContext();
@@ -38,7 +37,7 @@ export function getBallTexture(scene: Scene): Phaser.Textures.Texture {
     // Draw the main ball body
     context.beginPath();
     context.arc(center, center, BALL_RADIUS, 0, Math.PI * 2);
-    context.fillStyle = BALL_FILL_COLOR.rgba;
+    context.fillStyle = color;
     context.fill();
 
     // Draw the highlight on the ball
@@ -56,6 +55,17 @@ export function getBallTexture(scene: Scene): Phaser.Textures.Texture {
     highlight.addColorStop(1, 'rgba(255, 255, 255, 0)');
     context.fillStyle = highlight;
     context.fill();
+
+    const label = String(n);
+    context.font = 'bold 22px sans-serif';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.lineWidth = 2;
+    context.lineJoin = 'round';
+    context.strokeStyle = 'rgba(0, 0, 0, 0.65)';
+    context.strokeText(label, center, center);
+    context.fillStyle = '#fff';
+    context.fillText(label, center, center);
 
     return texture.refresh();
 }
