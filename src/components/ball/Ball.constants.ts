@@ -12,4 +12,3 @@ export const BALL_COLORS: Readonly<string[]> = [
     '#35475d',
 ];
 export const BALL_SHADOW_OFFSET = 5;
-export const MS_PER_CELL = 80;
