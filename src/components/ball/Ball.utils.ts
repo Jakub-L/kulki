@@ -17,31 +17,30 @@ export function getBallTexture(scene: Scene, n: number): Phaser.Textures.Texture
     const context = texture.getContext();
     const center = CELL_SIZE / 2;
 
-    // Draw the drop shadow of the ball
-    const shadowCenter = center + BALL_SHADOW_OFFSET;
-    const shadowRadius = BALL_RADIUS + BALL_SHADOW_OFFSET;
-    const shadow = context.createRadialGradient(
-        shadowCenter,
-        shadowCenter,
-        BALL_RADIUS / 2,
-        shadowCenter,
-        shadowCenter,
-        shadowRadius,
-    );
-    shadow.addColorStop(0, 'rgba(0, 0, 0, 0.50)');
-    shadow.addColorStop(0.5, 'rgba(0, 0, 0, 0.25)');
-    shadow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    context.fillStyle = shadow;
-    context.fillRect(0, 0, CELL_SIZE, CELL_SIZE);
-
     // Draw the main ball body
     context.beginPath();
     context.arc(center, center, BALL_RADIUS, 0, Math.PI * 2);
     context.fillStyle = color;
     context.fill();
 
+    // Shift the gradient toward the light so the bottom-right edge darkens most.
+    const shadowCenter = center - BALL_SHADOW_OFFSET;
+    const shadowRadius = BALL_RADIUS + BALL_SHADOW_OFFSET * Math.SQRT2;
+    const shadow = context.createRadialGradient(
+        shadowCenter,
+        shadowCenter,
+        BALL_RADIUS,
+        shadowCenter,
+        shadowCenter,
+        shadowRadius,
+    );
+    shadow.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    shadow.addColorStop(1, 'rgba(0, 0, 0, 1)');
+    context.fillStyle = shadow;
+    context.fill();
+
     // Draw the highlight on the ball
-    const highlightCenter = center - BALL_RADIUS * 0.35;
+    const highlightCenter = center - BALL_RADIUS * 0.3;
     const highlight = context.createRadialGradient(
         highlightCenter,
         highlightCenter,
@@ -51,7 +50,7 @@ export function getBallTexture(scene: Scene, n: number): Phaser.Textures.Texture
         BALL_RADIUS * 0.9,
     );
     highlight.addColorStop(0, 'rgba(255, 255, 255, 0.75)');
-    highlight.addColorStop(0.5, 'rgba(255, 255, 255, 0.25)');
+    highlight.addColorStop(0.2, 'rgba(255, 255, 255, 0.25)');
     highlight.addColorStop(1, 'rgba(255, 255, 255, 0)');
     context.fillStyle = highlight;
     context.fill();
@@ -62,7 +61,7 @@ export function getBallTexture(scene: Scene, n: number): Phaser.Textures.Texture
     context.textBaseline = 'middle';
     context.lineWidth = 2;
     context.lineJoin = 'round';
-    context.strokeStyle = 'rgba(0, 0, 0, 0.65)';
+    context.strokeStyle = 'rgba(0, 0, 0, 1)';
     context.strokeText(label, center, center);
     context.fillStyle = '#fff';
     context.fillText(label, center, center);

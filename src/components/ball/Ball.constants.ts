@@ -11,4 +11,4 @@ export const BALL_COLORS: Readonly<string[]> = [
     '#6c7c80',
     '#35475d',
 ];
-export const BALL_SHADOW_OFFSET = 5;
+export const BALL_SHADOW_OFFSET = BALL_RADIUS * 0.5;

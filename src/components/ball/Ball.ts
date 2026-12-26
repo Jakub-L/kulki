@@ -26,10 +26,10 @@ export class Ball extends GameObjects.Image {
 
     moveTo(destination: BoardCell) {
         this._destination = destination;
-        this.moveTowardDestination();
+        this._moveTowardDestination();
     }
 
-    private moveTowardDestination() {
+    private _moveTowardDestination() {
         const { _current, _destination } = this;
         if (
             this._moving ||
@@ -49,7 +49,7 @@ export class Ball extends GameObjects.Image {
             this._current = next;
             this._moving = false;
             this.onCellChanged?.(_current, next);
-            this.moveTowardDestination();
+            this._moveTowardDestination();
         });
     }
 
