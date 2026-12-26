@@ -1,14 +1,14 @@
 export const BALL_TEXTURE_KEY = 'kulki-ball';
-export const BALL_RADIUS = 20;
+export const BALL_RADIUS = 15;
 export const BALL_COLORS: Readonly<string[]> = [
-    '#8b7335',
-    '#d5161b',
-    '#2328ce',
-    '#e6d725',
-    '#32c638',
-    '#d829b9',
-    '#21bdb6',
-    '#6c7c80',
-    '#35475d',
+    '#907627',
+    '#d40000',
+    '#1a1adb',
+    '#fdfd00',
+    '#00e700',
+    '#ff2dff',
+    '#00d6c7',
+    '#5e8c90',
+    '#283540',
 ];
 export const BALL_SHADOW_OFFSET = BALL_RADIUS * 0.5;

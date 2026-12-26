@@ -3,7 +3,7 @@ import {
     BOARD_SIZE,
     CELL_BEVEL_WIDTH,
     CELL_COLORS,
-    CELL_SHADOW_EDGE_WIDTH,
+    CELL_BORDER_WIDTH,
     CELL_SIZE,
     GRID_SIZE,
 } from './GameBoard.constants';
@@ -14,12 +14,12 @@ export type BoardCell = {
 };
 
 export class GameBoard extends GameObjects.Graphics {
+    private readonly _occupiedCells = Array.from({ length: GRID_SIZE }, () =>
+        Array<boolean>(GRID_SIZE).fill(false),
+    );
+
     constructor(scene: Scene) {
         super(scene);
-
-        const innerShadowSize = CELL_SIZE - CELL_SHADOW_EDGE_WIDTH;
-        const highlightSize = CELL_SIZE - CELL_BEVEL_WIDTH;
-        const faceSize = CELL_SIZE - 2 * CELL_BEVEL_WIDTH;
 
         for (let row = 0; row < GRID_SIZE; row++) {
             for (let column = 0; column < GRID_SIZE; column++) {
@@ -27,23 +27,25 @@ export class GameBoard extends GameObjects.Graphics {
                 const y = row * CELL_SIZE;
 
                 this.fillStyle(CELL_COLORS.shadow.color).fillRect(x, y, CELL_SIZE, CELL_SIZE);
-                this.fillStyle(CELL_COLORS.softShadow.color).fillRect(
+                this.fillStyle(CELL_COLORS.highlight.color).fillTriangle(
                     x,
                     y,
-                    innerShadowSize,
-                    innerShadowSize,
-                );
-                this.fillStyle(CELL_COLORS.highlight.color).fillRect(
-                    x,
+                    x + CELL_SIZE,
                     y,
-                    highlightSize,
-                    highlightSize,
+                    x,
+                    y + CELL_SIZE,
                 );
                 this.fillStyle(CELL_COLORS.face.color).fillRect(
                     x + CELL_BEVEL_WIDTH,
                     y + CELL_BEVEL_WIDTH,
-                    faceSize,
-                    faceSize,
+                    CELL_SIZE - 2 * CELL_BEVEL_WIDTH,
+                    CELL_SIZE - 2 * CELL_BEVEL_WIDTH,
+                );
+                this.lineStyle(CELL_BORDER_WIDTH, CELL_COLORS.border.color).strokeRect(
+                    x,
+                    y,
+                    CELL_SIZE,
+                    CELL_SIZE,
                 );
             }
         }
@@ -55,5 +57,16 @@ export class GameBoard extends GameObjects.Graphics {
         }
 
         return { column: Math.floor(x / CELL_SIZE), row: Math.floor(y / CELL_SIZE) };
+    }
+
+    isCellOccupied({ column, row }: BoardCell): boolean {
+        return this._occupiedCells[row]?.[column] === true;
+    }
+
+    setCellOccupied({ column, row }: BoardCell, occupied: boolean): void {
+        const cells = this._occupiedCells[row];
+        if (cells?.[column] !== undefined) {
+            cells[column] = occupied;
+        }
     }
 }
