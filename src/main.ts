@@ -1,21 +1,13 @@
 import { AUTO, Game, Input, type Scene } from 'phaser';
-import { Ball } from './components/ball/Ball';
 import { GameBoard } from './components/game-board/GameBoard';
 import { BOARD_SIZE } from './components/game-board/GameBoard.constants';
 
 function create(this: Scene) {
     const board = this.add.existing(new GameBoard(this));
-    const start = { column: 0, row: 0 };
-    const ball = this.add.existing(
-        new Ball(this, start, 2, (previous, current) => {
-            board.setCellOccupied(previous, false);
-            board.setCellOccupied(current, true);
-        }),
-    );
-    board.setCellOccupied(start, true);
+    const ball = board.spawnBall(0, 0, 2);
 
     this.input.on('pointerdown', (pointer: Input.Pointer) => {
-        if (!pointer.primaryDown || ball.isMoving) {
+        if (!pointer.primaryDown || !ball || ball.isMoving) {
             return;
         }
 

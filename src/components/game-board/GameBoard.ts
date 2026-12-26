@@ -1,4 +1,5 @@
 import { GameObjects, type Scene } from 'phaser';
+import { Ball } from '../ball/Ball';
 import {
     BOARD_SIZE,
     CELL_BEVEL_WIDTH,
@@ -14,9 +15,7 @@ export type BoardCell = {
 };
 
 export class GameBoard extends GameObjects.Graphics {
-    private readonly _occupiedCells = Array.from({ length: GRID_SIZE }, () =>
-        Array<boolean>(GRID_SIZE).fill(false),
-    );
+    private readonly _balls: Ball[] = [];
 
     constructor(scene: Scene) {
         super(scene);
@@ -59,14 +58,29 @@ export class GameBoard extends GameObjects.Graphics {
         return { column: Math.floor(x / CELL_SIZE), row: Math.floor(y / CELL_SIZE) };
     }
 
-    isCellOccupied({ column, row }: BoardCell): boolean {
-        return this._occupiedCells[row]?.[column] === true;
+    isCellOccupied(cell: BoardCell): boolean {
+        return this._balls.some((ball) => ball.isAtCell(cell));
     }
 
-    setCellOccupied({ column, row }: BoardCell, occupied: boolean): void {
-        const cells = this._occupiedCells[row];
-        if (cells?.[column] !== undefined) {
-            cells[column] = occupied;
+    spawnBall(column: number, row: number, n: number): Ball | undefined {
+        const cell = { column, row };
+        if (!this._isInBoardBounds(column, row) || this.isCellOccupied(cell)) {
+            return;
         }
+
+        const ball = new Ball(this.scene, cell, n);
+        this._balls.push(ball);
+        return this.scene.add.existing(ball);
+    }
+
+    private _isInBoardBounds(column: number, row: number): boolean {
+        return (
+            Number.isInteger(column) &&
+            Number.isInteger(row) &&
+            column >= 0 &&
+            row >= 0 &&
+            column < GRID_SIZE &&
+            row < GRID_SIZE
+        );
     }
 }
