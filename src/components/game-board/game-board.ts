@@ -18,6 +18,8 @@ export class GameBoard extends GameObjects.Graphics {
     private readonly _balls: (Ball | null)[][] = Array.from({ length: GRID_SIZE }, () =>
         Array<Ball | null>(GRID_SIZE).fill(null),
     );
+    private _selectedBall?: Ball;
+    private _movingBall?: Ball;
 
     constructor(scene: Scene) {
         super(scene);
@@ -58,6 +60,20 @@ export class GameBoard extends GameObjects.Graphics {
         }
 
         return { column: Math.floor(x / CELL_SIZE), row: Math.floor(y / CELL_SIZE) };
+    }
+
+    click(cell: BoardCell) {
+        const ball = this._balls[cell.row]?.[cell.column];
+        if (ball) {
+            if (ball === this._selectedBall) return;
+
+            this._selectedBall?.select(false);
+            this._selectedBall = ball;
+            ball.select(true);
+        } else if (this._selectedBall && !this._movingBall?.isMoving) {
+            this._movingBall = this._selectedBall;
+            this._movingBall.moveTo(cell);
+        }
     }
 
     findPath(start: BoardCell, end: BoardCell): BoardCell[] | undefined {

@@ -4,6 +4,19 @@ import { BALL_RADIUS } from './ball.constants';
 const HOP_DURATION_MS = 100;
 const HOP_HEIGHT = 3;
 const HOP_TRAVEL_FRACTION = 0.9;
+const BOUNCE_HALF_DURATION_MS = 400;
+const BOUNCE_HEIGHT = 2;
+
+export function animateBallBounce(ball: GameObjects.Image) {
+    return ball.scene.tweens.add({
+        targets: ball,
+        y: ball.y - BOUNCE_HEIGHT,
+        duration: BOUNCE_HALF_DURATION_MS,
+        ease: 'Quad.Out',
+        yoyo: true,
+        repeat: -1,
+    });
+}
 
 export function animateBallHop(
     ball: GameObjects.Image,

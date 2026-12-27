@@ -13,7 +13,7 @@ function create(this: Scene) {
 
         const cell = board.getCellAt(pointer.x, pointer.y);
         if (cell) {
-            ball.moveTo(cell);
+            board.click(cell);
         }
     });
 }

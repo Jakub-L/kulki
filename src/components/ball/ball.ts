@@ -1,9 +1,10 @@
-import { GameObjects } from 'phaser';
-import type { GameBoard } from '../game-board/game-board';
-import { CELL_SIZE } from '../game-board/game-board.constants';
 import type { BoardCell } from '../game-board/game-board.types';
-import { animateBallHop } from './ball.animations';
+import type { GameBoard } from '../game-board/game-board';
+import type { Tweens } from 'phaser';
+import { GameObjects } from 'phaser';
+import { animateBallBounce, animateBallHop } from './ball.animations';
 import { getBallTexture } from './ball.utils';
+import { CELL_SIZE } from '../game-board/game-board.constants';
 
 function cellCenter(index: number) {
     return (index + 0.5) * CELL_SIZE;
@@ -13,6 +14,8 @@ export class Ball extends GameObjects.Image {
     private readonly _board: GameBoard;
     private _current: BoardCell;
     private _moving = false;
+    private _selected = false;
+    private _selectionBounce?: Tweens.Tween;
 
     constructor(board: GameBoard, start: BoardCell, n: number) {
         const { scene } = board;
@@ -21,17 +24,22 @@ export class Ball extends GameObjects.Image {
         this._board = board;
     }
 
+    select(selected: boolean) {
+        this._selected = selected;
+        this._updateSelectionBounce();
+    }
+
     moveTo(destination: BoardCell) {
         if (this._moving) return;
 
         const path = this._board.findPath(this._current, destination);
         if (!path?.length) return;
 
-        this._moving = true;
+        this._setMoving(true);
         const hop = () => {
             const next = path.shift();
             if (!next) {
-                this._moving = false;
+                this._setMoving(false);
                 return;
             }
 
@@ -41,7 +49,7 @@ export class Ball extends GameObjects.Image {
                         cellCenter(this._current.column),
                         cellCenter(this._current.row),
                     );
-                    this._moving = false;
+                    this._setMoving(false);
                     return;
                 }
 
@@ -58,5 +66,20 @@ export class Ball extends GameObjects.Image {
 
     get position(): Readonly<BoardCell> {
         return this._current;
+    }
+
+    private _setMoving(moving: boolean) {
+        this._moving = moving;
+        this._updateSelectionBounce();
+    }
+
+    private _updateSelectionBounce() {
+        if (this._selected && !this._moving) {
+            this._selectionBounce ??= animateBallBounce(this);
+        } else if (this._selectionBounce) {
+            this._selectionBounce.stop();
+            this._selectionBounce = undefined;
+            this.setY(cellCenter(this._current.row));
+        }
     }
 }
