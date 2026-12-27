@@ -1,4 +1,8 @@
-import { GameObjects, type Scene } from 'phaser';
+import type { BoardCell, PathNode } from './GameBoard.types';
+import type { Scene } from 'phaser';
+
+import { GameObjects } from 'phaser';
+import { MinHeap } from '../../utils/min-heap';
 import { Ball } from '../ball/Ball';
 import {
     BOARD_SIZE,
@@ -7,15 +11,13 @@ import {
     CELL_BORDER_WIDTH,
     CELL_SIZE,
     GRID_SIZE,
+    NEIGHBOURS,
 } from './GameBoard.constants';
 
-export type BoardCell = {
-    column: number;
-    row: number;
-};
-
 export class GameBoard extends GameObjects.Graphics {
-    private readonly _balls: Ball[] = [];
+    private readonly _balls: (Ball | null)[][] = Array.from({ length: GRID_SIZE }, () =>
+        Array<Ball | null>(GRID_SIZE).fill(null),
+    );
 
     constructor(scene: Scene) {
         super(scene);
@@ -58,22 +60,78 @@ export class GameBoard extends GameObjects.Graphics {
         return { column: Math.floor(x / CELL_SIZE), row: Math.floor(y / CELL_SIZE) };
     }
 
-    isCellOccupied(cell: BoardCell): boolean {
-        return this._balls.some((ball) => ball.isAtCell(cell));
-    }
-
-    spawnBall(column: number, row: number, n: number): Ball | undefined {
-        const cell = { column, row };
-        if (!this._isInBoardBounds(column, row) || this.isCellOccupied(cell)) {
+    findPath(start: BoardCell, end: BoardCell): BoardCell[] | undefined {
+        if (
+            !this._isCellInBounds(start.column, start.row) ||
+            !this._isCellInBounds(end.column, end.row) ||
+            this._isCellOccupied(end.column, end.row)
+        ) {
             return;
         }
 
-        const ball = new Ball(this.scene, cell, n);
-        this._balls.push(ball);
+        const queue = new MinHeap<PathNode>(
+            [{ cell: start, distance: 0 }],
+            ({ distance }) => distance,
+        );
+        const visited = new Set([`${start.row},${start.column}`]);
+
+        while (!queue.isEmpty) {
+            const current = queue.pop()!;
+            const { cell, distance } = current;
+
+            if (cell.column === end.column && cell.row === end.row) {
+                const path: BoardCell[] = [];
+                let node = current;
+                while (node.previous) {
+                    path.push(node.cell);
+                    node = node.previous;
+                }
+                return path.reverse();
+            }
+
+            for (const offset of NEIGHBOURS) {
+                const column = cell.column + offset.column;
+                const row = cell.row + offset.row;
+                if (!this._isCellInBounds(column, row) || this._isCellOccupied(column, row)) {
+                    continue;
+                }
+
+                const key = `${row},${column}`;
+                if (visited.has(key)) continue;
+
+                visited.add(key);
+                queue.add({
+                    cell: { column, row },
+                    distance: distance + 1,
+                    previous: current,
+                });
+            }
+        }
+    }
+
+    spawnBall(column: number, row: number, n: number): Ball | undefined {
+        if (!this._isCellInBounds(column, row) || this._isCellOccupied(column, row)) {
+            return;
+        }
+
+        const ball = new Ball(this, { column, row }, n);
+        this._balls[row][column] = ball;
         return this.scene.add.existing(ball);
     }
 
-    private _isInBoardBounds(column: number, row: number): boolean {
+    updateBallCell(ball: Ball, destination: BoardCell): boolean {
+        const { column, row } = ball.position;
+        const destinationRow = this._balls[destination.row];
+        if (this._balls[row]?.[column] !== ball || destinationRow?.[destination.column] !== null) {
+            return false;
+        }
+
+        this._balls[row][column] = null;
+        destinationRow[destination.column] = ball;
+        return true;
+    }
+
+    private _isCellInBounds(column: number, row: number): boolean {
         return (
             Number.isInteger(column) &&
             Number.isInteger(row) &&
@@ -82,5 +140,9 @@ export class GameBoard extends GameObjects.Graphics {
             column < GRID_SIZE &&
             row < GRID_SIZE
         );
+    }
+
+    private _isCellOccupied(column: number, row: number): boolean {
+        return this._balls[row][column] !== null;
     }
 }

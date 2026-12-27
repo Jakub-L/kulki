@@ -1,6 +1,7 @@
-import { GameObjects, type Scene } from 'phaser';
-import type { BoardCell } from '../game-board/GameBoard';
+import { GameObjects } from 'phaser';
+import type { GameBoard } from '../game-board/GameBoard';
 import { CELL_SIZE } from '../game-board/GameBoard.constants';
+import type { BoardCell } from '../game-board/GameBoard.types';
 import { animateBallHop } from './Ball.hop';
 import { getBallTexture } from './Ball.utils';
 
@@ -9,46 +10,53 @@ function cellCenter(index: number) {
 }
 
 export class Ball extends GameObjects.Image {
+    private readonly _board: GameBoard;
     private _current: BoardCell;
-    private _destination: BoardCell;
     private _moving = false;
 
-    constructor(scene: Scene, start: BoardCell, n: number) {
+    constructor(board: GameBoard, start: BoardCell, n: number) {
+        const { scene } = board;
         super(scene, cellCenter(start.column), cellCenter(start.row), getBallTexture(scene, n));
         this._current = start;
-        this._destination = start;
-    }
-
-    isAtCell({ column, row }: BoardCell): boolean {
-        return this._current.column === column && this._current.row === row;
+        this._board = board;
     }
 
     moveTo(destination: BoardCell) {
-        this._destination = destination;
-        this._moveTowardDestination();
-    }
+        if (this._moving) return;
 
-    private _moveTowardDestination() {
-        const { _current, _destination } = this;
-        if (this._moving || this.isAtCell(_destination)) {
-            return;
-        }
+        const path = this._board.findPath(this._current, destination);
+        if (!path?.length) return;
 
-        // Finish each step before turning, even if a new destination is clicked mid-move.
-        const axis = _current.column === _destination.column ? 'row' : 'column';
-        const next = {
-            ..._current,
-            [axis]: _current[axis] + Math.sign(_destination[axis] - _current[axis]),
-        };
         this._moving = true;
-        animateBallHop(this, cellCenter(next.column), cellCenter(next.row), () => {
-            this._current = next;
-            this._moving = false;
-            this._moveTowardDestination();
-        });
+        const hop = () => {
+            const next = path.shift();
+            if (!next) {
+                this._moving = false;
+                return;
+            }
+
+            animateBallHop(this, cellCenter(next.column), cellCenter(next.row), () => {
+                if (!this._board.updateBallCell(this, next)) {
+                    this.setPosition(
+                        cellCenter(this._current.column),
+                        cellCenter(this._current.row),
+                    );
+                    this._moving = false;
+                    return;
+                }
+
+                this._current = next;
+                hop();
+            });
+        };
+        hop();
     }
 
     get isMoving() {
         return this._moving;
+    }
+
+    get position(): Readonly<BoardCell> {
+        return this._current;
     }
 }

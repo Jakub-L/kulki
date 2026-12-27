@@ -13,3 +13,10 @@ export const CELL_COLORS = {
     shadow: new Display.Color(128, 128, 128),
     border: new Display.Color(0, 0, 0),
 } as const;
+
+export const NEIGHBOURS = [
+    { column: 1, row: 0 },
+    { column: -1, row: 0 },
+    { column: 0, row: 1 },
+    { column: 0, row: -1 },
+] as const;
