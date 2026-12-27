@@ -2,7 +2,7 @@ import { GameObjects } from 'phaser';
 import type { GameBoard } from '../game-board/GameBoard';
 import { CELL_SIZE } from '../game-board/GameBoard.constants';
 import type { BoardCell } from '../game-board/GameBoard.types';
-import { animateBallHop } from './Ball.hop';
+import { animateBallHop } from './Ball.animations';
 import { getBallTexture } from './Ball.utils';
 
 function cellCenter(index: number) {
