@@ -1,9 +1,9 @@
-import type { BoardCell, PathNode } from './GameBoard.types';
+import type { BoardCell, PathNode } from './game-board.types';
 import type { Scene } from 'phaser';
 
 import { GameObjects } from 'phaser';
 import { MinHeap } from '../../utils/min-heap';
-import { Ball } from '../ball/Ball';
+import { Ball } from '../ball/ball';
 import {
     BOARD_SIZE,
     CELL_BEVEL_WIDTH,
@@ -12,7 +12,7 @@ import {
     CELL_SIZE,
     GRID_SIZE,
     NEIGHBOURS,
-} from './GameBoard.constants';
+} from './game-board.constants';
 
 export class GameBoard extends GameObjects.Graphics {
     private readonly _balls: (Ball | null)[][] = Array.from({ length: GRID_SIZE }, () =>

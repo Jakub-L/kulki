@@ -1,6 +1,6 @@
 import { AUTO, Game, Input, type Scene } from 'phaser';
-import { GameBoard } from './components/game-board/GameBoard';
-import { BOARD_SIZE } from './components/game-board/GameBoard.constants';
+import { GameBoard } from './components/game-board/game-board';
+import { BOARD_SIZE } from './components/game-board/game-board.constants';
 
 function create(this: Scene) {
     const board = this.add.existing(new GameBoard(this));

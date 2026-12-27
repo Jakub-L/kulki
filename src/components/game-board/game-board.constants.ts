@@ -1,5 +1,5 @@
 import { Display } from 'phaser';
-import { BALL_RADIUS } from '../ball/Ball.constants';
+import { BALL_RADIUS } from '../ball/ball.constants';
 
 export const GRID_SIZE = 9;
 export const CELL_BORDER_WIDTH = 1;

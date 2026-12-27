@@ -1,6 +1,6 @@
 import type { Scene } from 'phaser';
-import { CELL_SIZE } from '../game-board/GameBoard.constants';
-import { BALL_COLORS, BALL_RADIUS, BALL_SHADOW_OFFSET, BALL_TEXTURE_KEY } from './Ball.constants';
+import { CELL_SIZE } from '../game-board/game-board.constants';
+import { BALL_COLORS, BALL_RADIUS, BALL_SHADOW_OFFSET, BALL_TEXTURE_KEY } from './ball.constants';
 
 export function getBallTexture(scene: Scene, n: number): Phaser.Textures.Texture {
     const color = BALL_COLORS[n - 1];

@@ -1,5 +1,5 @@
 import type { GameObjects } from 'phaser';
-import { BALL_RADIUS } from './Ball.constants';
+import { BALL_RADIUS } from './ball.constants';
 
 const HOP_DURATION_MS = 100;
 const HOP_HEIGHT = 3;

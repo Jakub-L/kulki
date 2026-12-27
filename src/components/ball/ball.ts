@@ -1,9 +1,9 @@
 import { GameObjects } from 'phaser';
-import type { GameBoard } from '../game-board/GameBoard';
-import { CELL_SIZE } from '../game-board/GameBoard.constants';
-import type { BoardCell } from '../game-board/GameBoard.types';
-import { animateBallHop } from './Ball.animations';
-import { getBallTexture } from './Ball.utils';
+import type { GameBoard } from '../game-board/game-board';
+import { CELL_SIZE } from '../game-board/game-board.constants';
+import type { BoardCell } from '../game-board/game-board.types';
+import { animateBallHop } from './ball.animations';
+import { getBallTexture } from './ball.utils';
 
 function cellCenter(index: number) {
     return (index + 0.5) * CELL_SIZE;
