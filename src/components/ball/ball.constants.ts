@@ -11,4 +11,5 @@ export const BALL_COLORS: Readonly<string[]> = [
     '#5e8c90',
     '#283540',
 ];
+export const MAX_BALL_NUMBER = BALL_COLORS.length;
 export const BALL_SHADOW_OFFSET = BALL_RADIUS * 0.5;

@@ -29,35 +29,30 @@ export class Ball extends GameObjects.Image {
         this._updateSelectionBounce();
     }
 
-    moveTo(destination: BoardCell) {
-        if (this._moving) return;
+    async moveTo(destination: BoardCell): Promise<boolean> {
+        if (this._moving) return false;
 
         const path = this._board.findPath(this._current, destination);
-        if (!path?.length) return;
+        if (!path?.length) return false;
 
         this._setMoving(true);
-        const hop = () => {
-            const next = path.shift();
-            if (!next) {
-                this._setMoving(false);
-                return;
-            }
-
-            animateBallHop(this, cellCenter(next.column), cellCenter(next.row), () => {
+        try {
+            for (const next of path) {
+                await animateBallHop(this, cellCenter(next.column), cellCenter(next.row));
                 if (!this._board.updateBallCell(this, next)) {
                     this.setPosition(
                         cellCenter(this._current.column),
                         cellCenter(this._current.row),
                     );
-                    this._setMoving(false);
-                    return;
+                    return false;
                 }
 
                 this._current = next;
-                hop();
-            });
-        };
-        hop();
+            }
+            return true;
+        } finally {
+            this._setMoving(false);
+        }
     }
 
     get isMoving() {

@@ -3,8 +3,11 @@ import type { Scene } from 'phaser';
 
 import { GameObjects } from 'phaser';
 import { MinHeap } from '../../utils/min-heap';
+import { animateBallAppearance } from '../ball/ball.animations';
+import { MAX_BALL_NUMBER } from '../ball/ball.constants';
 import { Ball } from '../ball/ball';
 import {
+    BALLS_PER_TURN,
     BOARD_SIZE,
     CELL_BEVEL_WIDTH,
     CELL_COLORS,
@@ -20,6 +23,8 @@ export class GameBoard extends GameObjects.Graphics {
     );
     private _selectedBall?: Ball;
     private _movingBall?: Ball;
+    private _spawning = false;
+    private _gameOver = false;
 
     constructor(scene: Scene) {
         super(scene);
@@ -54,6 +59,10 @@ export class GameBoard extends GameObjects.Graphics {
         }
     }
 
+    start() {
+        return this._spawnBalls();
+    }
+
     getCellAt(x: number, y: number): BoardCell | undefined {
         if (x < 0 || y < 0 || x >= BOARD_SIZE || y >= BOARD_SIZE) {
             return;
@@ -62,7 +71,9 @@ export class GameBoard extends GameObjects.Graphics {
         return { column: Math.floor(x / CELL_SIZE), row: Math.floor(y / CELL_SIZE) };
     }
 
-    click(cell: BoardCell) {
+    async click(cell: BoardCell) {
+        if (this._gameOver || this._spawning) return;
+
         const ball = this._balls[cell.row]?.[cell.column];
         if (ball) {
             if (ball === this._selectedBall) return;
@@ -71,8 +82,15 @@ export class GameBoard extends GameObjects.Graphics {
             this._selectedBall = ball;
             ball.select(true);
         } else if (this._selectedBall && !this._movingBall?.isMoving) {
-            this._movingBall = this._selectedBall;
-            this._movingBall.moveTo(cell);
+            const movingBall = this._selectedBall;
+            this._movingBall = movingBall;
+            if (!(await movingBall.moveTo(cell))) return;
+
+            if (this._selectedBall === movingBall) {
+                movingBall.select(false);
+                this._selectedBall = undefined;
+            }
+            await this._spawnBalls();
         }
     }
 
@@ -145,6 +163,34 @@ export class GameBoard extends GameObjects.Graphics {
         this._balls[row][column] = null;
         destinationRow[destination.column] = ball;
         return true;
+    }
+
+    private async _spawnBalls() {
+        const emptyCells: BoardCell[] = [];
+        for (let row = 0; row < GRID_SIZE; row++) {
+            for (let column = 0; column < GRID_SIZE; column++) {
+                if (!this._isCellOccupied(column, row)) {
+                    emptyCells.push({ column, row });
+                }
+            }
+        }
+
+        const count = Math.min(BALLS_PER_TURN, emptyCells.length);
+        this._spawning = true;
+        for (let i = 0; i < count; i++) {
+            const index = Math.floor(Math.random() * emptyCells.length);
+            const [{ column, row }] = emptyCells.splice(index, 1);
+            const ballNumber = 1 + Math.floor(Math.random() * MAX_BALL_NUMBER);
+            const ball = this.spawnBall(column, row, ballNumber);
+            if (ball) await animateBallAppearance(ball);
+        }
+        this._spawning = false;
+
+        if (emptyCells.length === 0) {
+            this._gameOver = true;
+            this._selectedBall?.select(false);
+            this._selectedBall = undefined;
+        }
     }
 
     private _isCellInBounds(column: number, row: number): boolean {

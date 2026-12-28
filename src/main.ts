@@ -4,16 +4,17 @@ import { BOARD_SIZE } from './components/game-board/game-board.constants';
 
 function create(this: Scene) {
     const board = this.add.existing(new GameBoard(this));
-    const ball = board.spawnBall(0, 0, 2);
+
+    void board.start();
 
     this.input.on('pointerdown', (pointer: Input.Pointer) => {
-        if (!pointer.primaryDown || !ball || ball.isMoving) {
+        if (!pointer.primaryDown) {
             return;
         }
 
         const cell = board.getCellAt(pointer.x, pointer.y);
         if (cell) {
-            board.click(cell);
+            void board.click(cell);
         }
     });
 }
