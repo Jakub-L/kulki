@@ -15,6 +15,8 @@ import {
     CELL_SIZE,
     GRID_SIZE,
     NEIGHBOURS,
+    LINE_CHECK_DIRECTIONS,
+    MINIMUM_LINE_LENGTH,
 } from './game-board.constants';
 
 export class GameBoard extends GameObjects.Graphics {
@@ -85,6 +87,8 @@ export class GameBoard extends GameObjects.Graphics {
             const movingBall = this._selectedBall;
             this._movingBall = movingBall;
             if (!(await movingBall.moveTo(cell))) return;
+
+            this._clearLines();
 
             if (this._selectedBall === movingBall) {
                 movingBall.select(false);
@@ -191,6 +195,48 @@ export class GameBoard extends GameObjects.Graphics {
             this._selectedBall?.select(false);
             this._selectedBall = undefined;
         }
+
+        this._clearLines();
+    }
+
+    private _clearLines(): number {
+        const clearedBalls = new Set<Ball>();
+        for (const ball of this._balls.flat()) {
+            if (!ball) continue;
+
+            for (const { dColumn, dRow } of LINE_CHECK_DIRECTIONS) {
+                const line = this._findLineFrom(ball, dColumn, dRow);
+                if (line.length >= MINIMUM_LINE_LENGTH) {
+                    line.forEach((match) => clearedBalls.add(match));
+                }
+            }
+        }
+
+        for (const ball of clearedBalls) {
+            const { column, row } = ball.position;
+            ball.destroy();
+            this._balls[row][column] = null;
+        }
+        return clearedBalls.size;
+    }
+
+    private _findLineFrom(ball: Ball, dColumn: number, dRow: number): Ball[] {
+        const { column, row } = ball.position;
+        const previousBall = this._balls[row - dRow]?.[column - dColumn];
+        if (previousBall?.number === ball.number) return [];
+
+        const line = [ball];
+        let nextColumn = column + dColumn;
+        let nextRow = row + dRow;
+        while (true) {
+            const nextBall = this._balls[nextRow]?.[nextColumn];
+            if (nextBall?.number !== ball.number) break;
+
+            line.push(nextBall);
+            nextColumn += dColumn;
+            nextRow += dRow;
+        }
+        return line;
     }
 
     private _isCellInBounds(column: number, row: number): boolean {

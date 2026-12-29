@@ -11,6 +11,7 @@ function cellCenter(index: number) {
 }
 
 export class Ball extends GameObjects.Image {
+    readonly number: number;
     private readonly _board: GameBoard;
     private _current: BoardCell;
     private _moving = false;
@@ -22,6 +23,7 @@ export class Ball extends GameObjects.Image {
         super(scene, cellCenter(start.column), cellCenter(start.row), getBallTexture(scene, n));
         this._current = start;
         this._board = board;
+        this.number = n;
     }
 
     select(selected: boolean) {
