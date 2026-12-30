@@ -7,6 +7,7 @@ const HOP_TRAVEL_FRACTION = 0.9;
 const BOUNCE_HALF_DURATION_MS = 400;
 const BOUNCE_HEIGHT = 2;
 const APPEAR_DURATION_MS = 240;
+const CLEAR_DURATION_MS = 200;
 
 export function animateBallBounce(ball: GameObjects.Image) {
     return ball.scene.tweens.add({
@@ -28,6 +29,18 @@ export function animateBallAppearance(ball: GameObjects.Image): Promise<void> {
             scale: 1,
             duration: APPEAR_DURATION_MS,
             ease: 'Bounce.Out',
+            onComplete: () => resolve(),
+        });
+    });
+}
+
+export function animateBallClear(ball: GameObjects.Image): Promise<void> {
+    return new Promise((resolve) => {
+        ball.scene.tweens.add({
+            targets: ball,
+            scale: 0,
+            duration: CLEAR_DURATION_MS,
+            ease: 'Quad.In',
             onComplete: () => resolve(),
         });
     });

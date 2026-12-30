@@ -2,7 +2,7 @@ import type { BoardCell } from '../game-board/game-board.types';
 import type { GameBoard } from '../game-board/game-board';
 import type { Tweens } from 'phaser';
 import { GameObjects } from 'phaser';
-import { animateBallBounce, animateBallHop } from './ball.animations';
+import { animateBallBounce, animateBallClear, animateBallHop } from './ball.animations';
 import { getBallTexture } from './ball.utils';
 import { CELL_SIZE } from '../game-board/game-board.constants';
 
@@ -29,6 +29,12 @@ export class Ball extends GameObjects.Image {
     select(selected: boolean) {
         this._selected = selected;
         this._updateSelectionBounce();
+    }
+
+    async clear(): Promise<void> {
+        this.select(false);
+        await animateBallClear(this);
+        this.destroy();
     }
 
     async moveTo(destination: BoardCell): Promise<boolean> {

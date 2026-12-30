@@ -25,7 +25,7 @@ export class GameBoard extends GameObjects.Graphics {
     );
     private _selectedBall?: Ball;
     private _movingBall?: Ball;
-    private _spawning = false;
+    private _resolvingTurn = false;
     private _gameOver = false;
 
     constructor(scene: Scene) {
@@ -62,7 +62,7 @@ export class GameBoard extends GameObjects.Graphics {
     }
 
     start() {
-        return this._spawnBalls();
+        return this._finishTurn();
     }
 
     getCellAt(x: number, y: number): BoardCell | undefined {
@@ -74,7 +74,7 @@ export class GameBoard extends GameObjects.Graphics {
     }
 
     async click(cell: BoardCell) {
-        if (this._gameOver || this._spawning) return;
+        if (this._gameOver || this._resolvingTurn) return;
 
         const ball = this._balls[cell.row]?.[cell.column];
         if (ball) {
@@ -88,13 +88,11 @@ export class GameBoard extends GameObjects.Graphics {
             this._movingBall = movingBall;
             if (!(await movingBall.moveTo(cell))) return;
 
-            this._clearLines();
-
             if (this._selectedBall === movingBall) {
                 movingBall.select(false);
                 this._selectedBall = undefined;
             }
-            await this._spawnBalls();
+            await this._finishTurn(true);
         }
     }
 
@@ -169,6 +167,17 @@ export class GameBoard extends GameObjects.Graphics {
         return true;
     }
 
+    private async _finishTurn(clearBeforeSpawn = false) {
+        this._resolvingTurn = true;
+        try {
+            if (clearBeforeSpawn) await this._clearLines();
+            await this._spawnBalls();
+            await this._clearLines();
+        } finally {
+            this._resolvingTurn = false;
+        }
+    }
+
     private async _spawnBalls() {
         const emptyCells: BoardCell[] = [];
         for (let row = 0; row < GRID_SIZE; row++) {
@@ -180,7 +189,6 @@ export class GameBoard extends GameObjects.Graphics {
         }
 
         const count = Math.min(BALLS_PER_TURN, emptyCells.length);
-        this._spawning = true;
         for (let i = 0; i < count; i++) {
             const index = Math.floor(Math.random() * emptyCells.length);
             const [{ column, row }] = emptyCells.splice(index, 1);
@@ -188,18 +196,15 @@ export class GameBoard extends GameObjects.Graphics {
             const ball = this.spawnBall(column, row, ballNumber);
             if (ball) await animateBallAppearance(ball);
         }
-        this._spawning = false;
 
         if (emptyCells.length === 0) {
             this._gameOver = true;
             this._selectedBall?.select(false);
             this._selectedBall = undefined;
         }
-
-        this._clearLines();
     }
 
-    private _clearLines(): number {
+    private async _clearLines(): Promise<number> {
         const clearedBalls = new Set<Ball>();
         for (const ball of this._balls.flat()) {
             if (!ball) continue;
@@ -212,11 +217,14 @@ export class GameBoard extends GameObjects.Graphics {
             }
         }
 
+        const animations: Promise<void>[] = [];
         for (const ball of clearedBalls) {
             const { column, row } = ball.position;
-            ball.destroy();
+            if (this._selectedBall === ball) this._selectedBall = undefined;
             this._balls[row][column] = null;
+            animations.push(ball.clear());
         }
+        await Promise.all(animations);
         return clearedBalls.size;
     }
 
