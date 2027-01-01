@@ -27,6 +27,7 @@ export class GameBoard extends GameObjects.Graphics {
     private _movingBall?: Ball;
     private _resolvingTurn = false;
     private _gameOver = false;
+    private _score = 0;
 
     constructor(scene: Scene) {
         super(scene);
@@ -62,6 +63,7 @@ export class GameBoard extends GameObjects.Graphics {
     }
 
     start() {
+        this.emit('score-changed', this._score);
         return this._finishTurn();
     }
 
@@ -204,7 +206,7 @@ export class GameBoard extends GameObjects.Graphics {
         }
     }
 
-    private async _clearLines(): Promise<number> {
+    private async _clearLines(): Promise<void> {
         const clearedBalls = new Set<Ball>();
         for (const ball of this._balls.flat()) {
             if (!ball) continue;
@@ -217,6 +219,8 @@ export class GameBoard extends GameObjects.Graphics {
             }
         }
 
+        if (clearedBalls.size === 0) return;
+
         const animations: Promise<void>[] = [];
         for (const ball of clearedBalls) {
             const { column, row } = ball.position;
@@ -225,7 +229,8 @@ export class GameBoard extends GameObjects.Graphics {
             animations.push(ball.clear());
         }
         await Promise.all(animations);
-        return clearedBalls.size;
+        this._score += clearedBalls.size;
+        this.emit('score-changed', this._score);
     }
 
     private _findLineFrom(ball: Ball, dColumn: number, dRow: number): Ball[] {

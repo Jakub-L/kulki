@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en">
+<html lang="pl">
+
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,8 +8,19 @@
         <title>Kulki</title>
     </head>
 
-    <body>
-        <main id="game"></main>
+    <body class="grid min-h-dvh place-items-center bg-black p-3">
+        <main class="w-fit max-w-full">
+            <div class="flex items-center justify-center gap-4 bg-grey-face p-2">
+                <label for="game-score">Wynik</label>
+                <output id="game-score"
+                    class="w-full border-4 border-grey-shadow border-r-grey-highlight border-b-grey-highlight px-2 py-0.5 text-right font-segment text-6xl text-grey-face">
+                    0
+                </output>
+            </div>
+            <div id="game" class="cursor-pointer touch-none [&>canvas]:block [&>canvas]:h-auto [&>canvas]:max-w-full">
+            </div>
+        </main>
         <script type="module" src="/src/main.ts"></script>
     </body>
+
 </html>

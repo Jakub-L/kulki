@@ -1,22 +1,23 @@
-body {
-    box-sizing: border-box;
-    display: grid;
-    min-height: 100dvh;
-    margin: 0;
-    padding: 12px;
-    place-items: center;
-    background: #000;
+@import 'tailwindcss';
+
+@font-face {
+    font-family: 'Seven Segment';
+    src: url('./assets/fonts/seven-segment.ttf') format('truetype');
+    font-display: swap;
 }
 
-#game {
-    width: fit-content;
-    max-width: min(100%, calc(100dvh - 24px));
-    cursor: pointer;
-    touch-action: none;
+@theme {
+    --font-segment: 'Seven Segment', monospace;
+
+    --color-grey-face: rgb(192, 192, 192);
+    --color-grey-highlight: rgb(255, 255, 255);
+    --color-grey-shadow: rgb(128, 128, 128);
+    --color-grey-border: rgb(0, 0, 0);
 }
 
-#game canvas {
-    display: block;
-    max-width: 100%;
-    height: auto;
+#game-score {
+    --shadow-size: calc((1 / 35) * theme(--text-6xl));
+    text-shadow:
+        calc(-1 * var(--shadow-size)) calc(-1 * var(--shadow-size)) var(--color-grey-highlight),
+        var(--shadow-size) var(--shadow-size) var(--color-grey-shadow);
 }

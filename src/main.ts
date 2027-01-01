@@ -4,6 +4,12 @@ import { BOARD_SIZE } from './components/game-board/game-board.constants';
 
 function create(this: Scene) {
     const board = this.add.existing(new GameBoard(this));
+    const scoreDisplay = document.querySelector<HTMLOutputElement>('#game-score');
+    if (scoreDisplay) {
+        board.on('score-changed', (score: number) => {
+            scoreDisplay.value = String(score);
+        });
+    }
 
     void board.start();
 
